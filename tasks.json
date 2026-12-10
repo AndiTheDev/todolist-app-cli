@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "title": "Study Python",
+    "done": false
+  },
+  {
+    "id": 2,
+    "title": "Finish todolist-app",
+    "done": false
+  }
+]
