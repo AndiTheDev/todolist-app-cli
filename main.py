@@ -29,6 +29,7 @@ class TodoList:
         task = Task(self._next_id(), title)
         self.tasks.append(task)
         self.save()
+        print("Task added.")
         return task
 
     # Save
@@ -42,28 +43,35 @@ class TodoList:
         if not os.path.exists(self.filename):
             self.tasks = []
             return
-        with open(self.filename, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        self.tasks = [Task.from_dict(d) for d in data]
+        try:
+            with open(self.filename, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.tasks = [Task.from_dict(d) for d in data]
+        except (json.JSONDecodeError, KeyError):
+            print("Warning: tasks.json is corrupted. Starting with an empty list.")
+            self.tasks == []
 
     # Complete
-    # def complete(self, id: int):
-    #     if not self.tasks:
-    #         print("No tasks yet.")
-    #         return
-    #     for task in self.tasks:
-    #         if task.id == id:
-    #             task.done = True
-    #             # self.save(task)/
-    #             print(task.to_dict())
+    def complete(self, id: int):
+        for task in self.tasks:
+            if task.id == id:
+                task.done = True
+                self.save()
+                print(f"Task {id} marked as done.")
+                return
+        print(f"Task {id} not found.")
+            
+
                 
     # Delete
     def delete(self, id: int):
-        if not self.tasks:
-            print("No tasks yet.")
-            return
+        before = len(self.tasks)
         self.tasks = [t for t in self.tasks if t.id != id]
+        if len(self.tasks) == before:
+            print(f"Task {id} not found.")
+            return
         self.save()
+        print(f"Task {id} deleted.")
 
     # List_all
     def list_all(self):
@@ -72,16 +80,40 @@ class TodoList:
             return
         for task in self.tasks:
             mark = "x" if task.done else " "
-            print(f"[{mark}] {task.id}, {task.title}")
+            print(f"[{mark}] {task.id}. {task.title}")
 
+def main():
+    todo = TodoList()
+    print("==== WELCOME TO TODOLIST-APP ====")
+    
+    while True:
+        print("\n1. Add task")
+        print("2. Delete task")
+        print("3. Complete task")
+        print("4. Show all tasks")
+        print("q. Quit")
+        choice = input("Enter the options: ").strip().lower()
 
-# tasks = load()
-# print(tasks)
-# tasks.append({"id": 1, "title": "Study Python", "done": False})
-# save(tasks)
+        try:
+            if choice == "1":
+                title = input("Write your task: ").strip()
+                if not title:
+                    print("Task title can't be empty")
+                    continue
+                todo.add(title)
+            elif choice == "2":
+                todo.delete(int(input("Enter the ID: ")))
+            elif choice == "3":
+                todo.complete(int(input("Enter the ID: ")))
+            elif choice == "4":
+                todo.list_all()
+            elif choice in ("q", "quit"):
+                print("Good bye")
+                break
+            else:
+                print("Invalid option.")
+        except ValueError:
+            print("Invalid number.")
 
-todo = TodoList()
-# todo.add("Study Python")
-# todo.add("Finish todolist-app")
-# todo.list_all()
-# todo.delete(2)
+if __name__ == "__main__":
+    main()
